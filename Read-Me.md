@@ -203,15 +203,15 @@ Use `freebsd-version` to choose the package. 15.x (current, including 15.1) need
 
 **FreeBSD 15 (ABI `FreeBSD:15:amd64`)** — current; use this on 15.1. 1.3.5 is the CPU/window-size and reduce-animations update; use this rather than 1.3.4.
 
-- Package: [`packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg`](packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg) (2,596,812 bytes, ~2.5 MiB)
+- Package: [spectral-browser-1.3.5-freebsd15.pkg](https://github.com/vmphil/spectral-browser/releases/download/v1.3.5/spectral-browser-1.3.5-freebsd15.pkg) (2,596,812 bytes, ~2.5 MiB)
 - SHA-256: `1baec5af38e4354c90907c2bae8884b5956c394940fbc2c90fbcfe201fecb823`
-- Checksum file: [`packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg.sha256`](packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg.sha256)
-- Publish under a new tag `v1.3.5-freebsd15` (do not replace `v1.3.4`, `v1.3.4-freebsd`, or `v1.3.4-freebsd15`)
+- Checksum file: [spectral-browser-1.3.5-freebsd15.pkg.sha256](https://github.com/vmphil/spectral-browser/releases/download/v1.3.5/spectral-browser-1.3.5-freebsd15.pkg.sha256)
+- Release: [v1.3.5](https://github.com/vmphil/spectral-browser/releases/tag/v1.3.5)
+- Also in the repository at [`packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg`](packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg)
 
 ```sh
 sudo pkg install gtk3 webkit2-gtk_41
-# After the package is in git or on the v1.3.5-freebsd15 release:
-# fetch https://github.com/vmphil/spectral-browser/releases/download/v1.3.5-freebsd15/spectral-browser-1.3.5-freebsd15.pkg
+fetch https://github.com/vmphil/spectral-browser/releases/download/v1.3.5/spectral-browser-1.3.5-freebsd15.pkg
 # Confirm the hash matches:
 #   1baec5af38e4354c90907c2bae8884b5956c394940fbc2c90fbcfe201fecb823
 sudo pkg add ./spectral-browser-1.3.5-freebsd15.pkg
@@ -271,8 +271,11 @@ The package installs `/usr/local/bin/spectral-browser`, `/usr/local/lib/spectral
 ## Install
 
 ```bash
-sudo apt install ./dist/spectral-browser_1.3.4_amd64.deb
+sudo apt install ./dist/spectral-browser_1.3.5_amd64.deb
+# arm64: sudo apt install ./dist/spectral-browser_1.3.5_arm64.deb
 ```
+
+Release downloads: [spectral-browser_1.3.5_amd64.deb](https://github.com/vmphil/spectral-browser/releases/download/v1.3.5/spectral-browser_1.3.5_amd64.deb) and [spectral-browser_1.3.5_arm64.deb](https://github.com/vmphil/spectral-browser/releases/download/v1.3.5/spectral-browser_1.3.5_arm64.deb).
 
 This upgrades 1.3.2 (or older) in place. If you have `~/.local/share/applications/spectral-browser.desktop`, delete it so the menu icon opens the installed copy.
 
@@ -291,7 +294,7 @@ make build      # bin/spectral-browser + bin/ext/libspectral-ext.so
 make run        # build and launch with --debug
 make test vet   # unit tests and go vet
 make blocklist  # refresh the tracker list from easylist.to
-make deb        # dist/spectral-browser_1.3.4_amd64.deb
+make deb        # dist/spectral-browser_1.3.5_amd64.deb
 ```
 
 ## Troubleshooting

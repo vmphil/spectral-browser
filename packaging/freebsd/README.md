@@ -29,15 +29,15 @@ The Ghost Panel's active-connection list uses `sockstat` (and `ps` for the proce
 
 Prebuilt amd64 packages (use `freebsd-version` to pick one):
 
-**FreeBSD 15, 1.3.5** (ABI `FreeBSD:15:amd64`) — current; publish as `v1.3.5-freebsd15` (do not replace earlier tags):
+**FreeBSD 15, 1.3.5** (ABI `FreeBSD:15:amd64`) — current, on the [v1.3.5](https://github.com/vmphil/spectral-browser/releases/tag/v1.3.5) release:
 
-- [`packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg`](../../packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg)
+- [spectral-browser-1.3.5-freebsd15.pkg](https://github.com/vmphil/spectral-browser/releases/download/v1.3.5/spectral-browser-1.3.5-freebsd15.pkg)
 - SHA-256: `1baec5af38e4354c90907c2bae8884b5956c394940fbc2c90fbcfe201fecb823`
+- Also at [`packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg`](../../packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg)
 
 ```sh
 sudo pkg install gtk3 webkit2-gtk_41
-# After the v1.3.5-freebsd15 release exists:
-# fetch https://github.com/vmphil/spectral-browser/releases/download/v1.3.5-freebsd15/spectral-browser-1.3.5-freebsd15.pkg
+fetch https://github.com/vmphil/spectral-browser/releases/download/v1.3.5/spectral-browser-1.3.5-freebsd15.pkg
 sudo pkg add ./spectral-browser-1.3.5-freebsd15.pkg
 spectral-browser --version
 ```
@@ -127,4 +127,4 @@ cd /usr/ports/www/spectral-browser
 make SPECTRAL_SRC=/path/to/spectral-browser package
 ```
 
-Prebuilt 1.3.4 amd64 packages are attached to the `v1.3.4-freebsd15` (FreeBSD 15) and `v1.3.4-freebsd` (FreeBSD 14) releases, and are also in `packages/freebsd/`. The 1.3.5 FreeBSD 15 package lives alongside them as `packages/freebsd/spectral-browser-1.3.5-freebsd15.pkg` once built. `build-pkg.sh` is the path used to rebuild the package; run it on the same major version you want the `.pkg` to install on.
+The current FreeBSD 15 package is `spectral-browser-1.3.5-freebsd15.pkg` on the `v1.3.5` release (ABI `FreeBSD:15:amd64`). FreeBSD 14 stays on the older `v1.3.4-freebsd` package (`spectral-browser-1.3.4.pkg`, ABI `FreeBSD:14:amd64`). `build-pkg.sh` rebuilds the package; run it on the same major version you want the `.pkg` to install on.
