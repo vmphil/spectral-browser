@@ -2,6 +2,11 @@
 
 All notable changes to Spectral Browser. Newest first.
 
+## [1.3.6] - 2026-12-31
+
+### Fixed
+- **Wayland windows have minimize, maximize, and close buttons, and the title bar can be dragged.** On Wayland, Spectral used a plain `GtkWindow`. COSMIC and Weston then drew a client-side title bar whose button layout was often only Close, and Sway's server-side title bar has no window buttons. A window clamped to the monitor workarea could also push that Sway title bar off the top of the screen, so the window could not be moved by dragging. On Wayland, Spectral now sets a `GtkHeaderBar` with a drag region and `minimize,maximize,close` (or the desktop layout when that layout already includes those buttons) and announces client-side decorations. X11 window managers still draw their own decorations. The 1.3.5 monitor workarea clamp is unchanged.
+
 ## [1.3.5] - 2026-11-24
 
 ### Fixed
