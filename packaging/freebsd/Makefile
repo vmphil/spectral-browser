@@ -1,5 +1,5 @@
 PORTNAME=	spectral-browser
-DISTVERSION=	1.3.5
+DISTVERSION=	1.3.6
 CATEGORIES=	www
 MASTER_SITES=	# none
 DISTFILES=	# none

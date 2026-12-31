@@ -16,6 +16,10 @@
 #endif
 #include <glib/gstdio.h>
 #include <gtk/gtk.h>
+#include <gdk/gdk.h>
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/gdkwayland.h>
+#endif
 #include <webkit2/webkit2.h>
 #include "browser.h"
 #include "_cgo_export.h"
@@ -42,7 +46,7 @@ typedef struct {
 } Tab;
 
 struct Win {
-	GtkWidget *win, *nb, *entry, *star, *shield, *jsbtn, *jsitem, *favbar, *paned, *panel, *only_tab;
+	GtkWidget *win, *header, *nb, *entry, *star, *shield, *jsbtn, *jsitem, *favbar, *paned, *panel, *only_tab;
 	GtkWidget *hconn, *hout, *hin;
 	GtkTreeModel *filt[3];
 	GtkWidget *dlbar, *dl_label, *dl_progress, *dl_open, *dl_folder;
@@ -257,9 +261,24 @@ static void clamp_window_to_monitor(GtkWindow *win) {
 	if (nw != w || nh != h) gtk_window_resize(win, nw, nh);
 }
 
+static gboolean display_is_wayland(GtkWidget *widget);
+
+static void announce_wayland_csd(GtkWidget *widget) {
+#ifdef GDK_WINDOWING_WAYLAND
+	GdkWindow *gw;
+	if (!display_is_wayland(widget)) return;
+	gw = gtk_widget_get_window(widget);
+	if (gw && GDK_IS_WAYLAND_WINDOW(gw))
+		gdk_wayland_window_announce_csd(gw);
+#else
+	(void)widget;
+#endif
+}
+
 static gboolean on_win_map(GtkWidget *widget, GdkEvent *e, gpointer data) {
 	(void)e;
 	GtkWindow *win = GTK_WINDOW(widget);
+	announce_wayland_csd(widget);
 	apply_window_size_hints(win);
 	clamp_window_to_monitor(win);
 	sync_window_pauses(data);
@@ -282,6 +301,45 @@ static gboolean on_win_configure(GtkWidget *widget, GdkEventConfigure *e, gpoint
 	if (e->width > r.width || e->height > r.height)
 		clamp_window_to_monitor(GTK_WINDOW(widget));
 	return FALSE;
+}
+
+/* Wayland compositors often leave a plain GtkWindow without a usable
+ * titlebar: Sway's server-side decorations have no window buttons, and a
+ * window clamped to the workarea can push that titlebar off-screen.
+ * COSMIC/Weston draw GTK client-side decorations, but the desktop button
+ * layout may list only Close. A HeaderBar gives a drag region, Close, and
+ * Minimize/Maximize where those actions are meaningful. X11 window
+ * managers keep drawing their own decorations. */
+static gboolean display_is_wayland(GtkWidget *widget) {
+	GdkDisplay *dpy = widget ? gtk_widget_get_display(widget) : gdk_display_get_default();
+	return dpy && strcmp(G_OBJECT_TYPE_NAME(dpy), "GdkWaylandDisplay") == 0;
+}
+
+static const char *csd_decoration_layout(void) {
+	static char buf[128];
+	gchar *layout = NULL;
+	GtkSettings *gs = gtk_settings_get_default();
+	if (gs) g_object_get(gs, "gtk-decoration-layout", &layout, NULL);
+	if (layout && (strstr(layout, "minimize") || strstr(layout, "maximize")))
+		g_strlcpy(buf, layout, sizeof buf);
+	else
+		g_strlcpy(buf, "minimize,maximize,close", sizeof buf);
+	g_free(layout);
+	return buf;
+}
+
+static GtkWidget *attach_csd_header(GtkWindow *win, const char *title) {
+	GtkWidget *hb;
+	if (!display_is_wayland(GTK_WIDGET(win))) return NULL;
+	hb = gtk_header_bar_new();
+	gtk_header_bar_set_title(GTK_HEADER_BAR(hb), title);
+	gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(hb), TRUE);
+	gtk_header_bar_set_decoration_layout(GTK_HEADER_BAR(hb), csd_decoration_layout());
+	gtk_header_bar_set_has_subtitle(GTK_HEADER_BAR(hb), FALSE);
+	gtk_window_set_titlebar(win, hb);
+	gtk_widget_show(hb);
+	announce_wayland_csd(GTK_WIDGET(win));
+	return hb;
 }
 
 
@@ -430,6 +488,7 @@ static void set_win_title(Win *w) {
 	const char *title = t ? webkit_web_view_get_title(t->view) : NULL;
 	char *s = g_strdup_printf("%s%s — Spectral Browser", w->priv ? "Private — " : "", title && *title ? title : "New Tab");
 	gtk_window_set_title(GTK_WINDOW(w->win), s);
+	if (w->header) gtk_header_bar_set_title(GTK_HEADER_BAR(w->header), s);
 	g_free(s);
 }
 
@@ -1086,6 +1145,7 @@ static void ensure_dl_win(void) {
 	gtk_window_set_title(GTK_WINDOW(dl_win), "Downloads — Spectral Browser");
 	gtk_window_set_default_size(GTK_WINDOW(dl_win), 640, 420);
 	gtk_window_set_icon_name(GTK_WINDOW(dl_win), "spectral-browser");
+	attach_csd_header(GTK_WINDOW(dl_win), "Downloads — Spectral Browser");
 	g_signal_connect(dl_win, "delete-event", G_CALLBACK(on_dl_win_delete), NULL);
 	GtkWidget *top = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
 	GtkWidget *title = gtk_label_new(NULL);
@@ -2101,6 +2161,7 @@ static Win *make_win(gboolean priv, const char *uri, gboolean ghost) {
 	g_signal_connect(w->win, "window-state-event", G_CALLBACK(on_win_state), w);
 	gtk_window_set_title(GTK_WINDOW(w->win), priv ? "Private — Spectral Browser" : "Spectral Browser");
 	gtk_window_set_icon_name(GTK_WINDOW(w->win), "spectral-browser");
+	w->header = attach_csd_header(GTK_WINDOW(w->win), priv ? "Private — Spectral Browser" : "Spectral Browser");
 
 	w->entry = gtk_entry_new();
 	gtk_entry_set_placeholder_text(GTK_ENTRY(w->entry), "Search or enter address");
